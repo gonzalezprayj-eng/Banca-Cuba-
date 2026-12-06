@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-title" content="BancaCuba" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BancaCuba | iOS Liquid Glass &amp; USSD ETECSA</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif'],
+            mono: ['SF Mono', 'JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* =========================================================================
+       ESTÉTICA iOS LIQUID GLASS (TRANSLUCIDEZ, ESPECULARIDAD Y PROFUNDIDAD)
+       ========================================================================= */
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background-color: #050814;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.24) 0%, transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(99, 102, 241, 0.22) 0%, transparent 48%),
+        linear-gradient(180deg, #060b19 0%, #091126 50%, #050814 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+    }
+
+    /* Superficies Liquid Glass */
+    .liquid-glass {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 12px 32px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .liquid-glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.45) 100%);
+      backdrop-filter: blur(22px) saturate(170%);
+      -webkit-backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow:
+        0 8px 24px -6px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .liquid-glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.30);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(30, 41, 59, 0.55) 100%);
+    }
+
+    .liquid-glass-card:active {
+      transform: scale(0.97);
+    }
+
+    .liquid-pill-bar {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .liquid-input {
+      background: rgba(6, 11, 25, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .liquid-input:focus {
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+      outline: none;
+    }
+
+    /* Gradientes cristalinos por Banco Cubano */
+    .glass-bank-BANDEC {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.42) 0%, rgba(14, 165, 233, 0.18) 55%, rgba(15, 23, 42, 0.65) 100%);
+    }
+    .glass-bank-BPA {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.42) 0%, rgba(16, 185, 129, 0.18) 55%, rgba(15, 23, 42, 0.65) 100%);
+    }
+    .glass-bank-METRO {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.44) 0%, rgba(245, 158, 11, 0.18) 55%, rgba(15, 23, 42, 0.65) 100%);
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
+
+    @keyframes glassAppear {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-glass { animation: glassAppear 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- 1. PANTALLA DE BLOQUEO OPCIONAL (DESACTIVADA POR DEFECTO AL INICIAR)    -->
+  <!-- ======================================================================= -->
+  <div id="lockScreen" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-2xl flex items-center justify-center p-4">
+    <div class="w-full max-w-sm liquid-glass rounded-[32px] p-7 text-center animate-glass">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-sky-500/30 to-emerald-400/30 border border-white/25 flex items-center justify-center shadow-lg mb-4">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-extrabold tracking-tight text-white">BancaCuba Bloqueada</h2>
+      <p class="text-xs text-slate-300 mt-1">Ingresa tu PIN de 4 dígitos para continuar</p>
+
+      <div id="pinDots" class="flex justify-center gap-4 my-5">
+        <span class="dot w-3.5 h-3.5 rounded-full border-2 border-sky-400 transition-all"></span>
+        <span class="dot w-3.5 h-3.5 rounded-full border-2 border-sky-400 transition-all"></span>
+        <span class="dot w-3.5 h-3.5 rounded-full border-2 border-sky-400 transition-all"></span>
+        <span class="dot w-3.5 h-3.5 rounded-full border-2 border-sky-400 transition-all"></span>
+      </div>
+
+      <div id="pinKeypad" class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto"></div>
+
+      <button type="button" onclick="unlockInstant()" class="mt-5 w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-200 transition-all cursor-pointer">
+        Desbloquear ahora
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. NOTIFICACIÓN TOAST LIQUID GLASS                                      -->
+  <!-- ======================================================================= -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
+    <div class="liquid-glass px-4 py-2.5 rounded-full flex items-center gap-2 text-xs sm:text-sm font-semibold text-white">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+      <span id="toastText">Listo</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 3. BARRA SUPERIOR TRANSLÚCIDA (iOS HEADER)                              -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-slate-950/55 backdrop-blur-2xl border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400/40 via-blue-500/30 to-emerald-400/40 border border-white/25 flex items-center justify-center font-extrabold text-white shadow-inner">
+          BC
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">BancaCuba</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> USSD *444*
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300/80">Pasarela Telefónica ETECSA &bull; RED S.A.</p>
+        </div>
+      </div>
+
+      <!-- Navegación Desktop Liquid Pill -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/10 backdrop-blur-xl">
+        <button type="button" onclick="switchView('dashboard')" data-view="dashboard" class="nav-link px-4 py-1.5 rounded-xl text-xs font-semibold bg-white/15 text-white shadow-sm transition-all cursor-pointer">Banca</button>
+        <button type="button" onclick="switchView('cards')" data-view="cards" class="nav-link px-4 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Tarjetas</button>
+        <button type="button" onclick="switchView('ussd')" data-view="ussd" class="nav-link px-4 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Códigos ETECSA</button>
+        <button type="button" onclick="switchView('qr')" data-view="qr" class="nav-link px-4 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer">QR</button>
+        <button type="button" onclick="switchView('history')" data-view="history" class="nav-link px-4 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer">Historial</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="switchView('ussd')" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-sky-300 flex items-center gap-1.5 transition-all cursor-pointer" title="Ver todos los códigos USSD oficiales">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+          </svg>
+          <span>Guía USSD</span>
+        </button>
+        <button type="button" onclick="lockApp()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition-all cursor-pointer" title="Bloquear pantalla">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- 4. CONTENIDO PRINCIPAL                                                  -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-28 md:pb-12">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA A: PANEL PRINCIPAL DE BANCA Y MARCADOR USSD                     -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" class="space-y-6 animate-glass">
+
+      <!-- Selector Segmentado Estilo iOS -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Banca Remota Telefónica</h1>
+          <p class="text-xs text-slate-300/80">Selecciona tu banco para ejecutar comandos USSD reales en el marcador</p>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/15 backdrop-blur-xl">
+          <button type="button" data-bank="BANDEC" onclick="selectBank('BANDEC')" class="bank-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">BANDEC</button>
+          <button type="button" data-bank="BPA" onclick="selectBank('BPA')" class="bank-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">BPA</button>
+          <button type="button" data-bank="METRO" onclick="selectBank('METRO')" class="bank-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">Metropolitano</button>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal Liquid Glass (Sin tarjetas preconfiguradas al iniciar) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div id="activeCardPanel" class="lg:col-span-7 liquid-glass glass-bank-BANDEC rounded-[28px] p-6 relative overflow-hidden flex flex-col justify-between min-h-[205px]">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span id="bankBadgeLabel" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold tracking-wide text-white backdrop-blur-md">
+                BANDEC &bull; Código 01
+              </span>
+              <h2 id="activeCardTitle" class="text-base sm:text-lg font-bold text-white mt-3">Sin tarjeta vinculada</h2>
+              <p id="activeCardSubtitle" class="text-xs text-slate-200/80 mt-0.5">Lista para operar directamente por USSD o añadir tu tarjeta</p>
+            </div>
+            <button type="button" onclick="openAddCardModal('OWN')" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white backdrop-blur-md transition-all cursor-pointer shrink-0">
+              + Añadir Tarjeta
+            </button>
+          </div>
+
+          <div id="activeCardNumberBox" class="my-4">
+            <div class="font-mono text-base sm:text-xl font-semibold tracking-widest text-white/90" id="activeCardNumberText">
+              •••• &nbsp;•••• &nbsp;•••• &nbsp;••••
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-200/80">Pasarela RED S.A. / ETECSA</span>
+            <span id="activeBankAuthCode" class="font-mono font-bold text-sky-300 bg-black/25 px-2.5 py-1 rounded-lg border border-white/10">
+              Autenticar: *444*40*01#
+            </span>
+          </div>
+        </div>
+
+        <!-- Sesión Bancaria y Consultas Directas al Teléfono -->
+        <div class="lg:col-span-5 liquid-glass rounded-[28px] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Sesión y Consultas USSD</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Al pulsar se abrirá el marcador del teléfono con el código exacto</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Autenticar -->
+            <button type="button" onclick="dialAuthBank()" class="liquid-glass-card p-3.5 rounded-2xl text-left cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-sky-300 font-bold text-sm">Autenticarse</span>
+                <span class="text-xs text-sky-300">📞</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 mt-1" id="btnAuthCodeText">*444*40*01#</div>
+            </button>
+
+            <!-- Desconectar -->
+            <button type="button" onclick="dialDirectUssd('*444*70#', 'Desconectar Sesión Bancaria')" class="liquid-glass-card p-3.5 rounded-2xl text-left cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-rose-300 font-bold text-sm">Desconectar</span>
+                <span class="text-xs text-rose-300">📞</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 mt-1">*444*70#</div>
+            </button>
+
+            <!-- Consultar Saldo -->
+            <button type="button" onclick="dialDirectUssd('*444*46#', 'Consultar Saldo')" class="liquid-glass-card p-3.5 rounded-2xl text-left cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-emerald-300 font-bold text-sm">Consultar Saldo</span>
+                <span class="text-xs text-emerald-300">📞</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 mt-1">*444*46#</div>
+            </button>
+
+            <!-- Últimas Operaciones -->
+            <button type="button" onclick="dialDirectUssd('*444*48#', 'Últimas Operaciones')" class="liquid-glass-card p-3.5 rounded-2xl text-left cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-indigo-300 font-bold text-sm">Últimas Ops</span>
+                <span class="text-xs text-indigo-300">📞</span>
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 mt-1">*444*48#</div>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300">
+            <span>Codificación automática <code class="font-mono text-sky-300"># → %23</code> para iOS</span>
+            <span class="text-emerald-400 font-semibold">Activo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operaciones Bancarias Principales (Códigos USSD Oficiales) -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Operaciones Bancarias y Servicios ETECSA</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
+
+          <!-- Transferencia -->
+          <button type="button" onclick="openUssdBuilderModal('transfer')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Transferir</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">A tarjeta CUP o MLC</div>
+            <div class="text-[10px] font-mono text-sky-300 mt-1.5">*444*45#</div>
+          </button>
+
+          <!-- Recarga Móvil Cubacel -->
+          <button type="button" onclick="openUssdBuilderModal('cubacel')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Recarga Móvil</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Saldo Cubacel</div>
+            <div class="text-[10px] font-mono text-purple-300 mt-1.5">*444*54#</div>
+          </button>
+
+          <!-- Recarga Cuenta Nauta -->
+          <button type="button" onclick="openUssdBuilderModal('nauta')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.288 15.038a5.25 5.25 0 017.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 011.06 0z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Recarga Nauta</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Cuentas @nauta.com.cu</div>
+            <div class="text-[10px] font-mono text-cyan-300 mt-1.5">*444*59#</div>
+          </button>
+
+          <!-- Factura Telefónica ETECSA -->
+          <button type="button" onclick="openUssdBuilderModal('etecsa_bill')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Factura Teléfono</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Fijo y Nauta Hogar</div>
+            <div class="text-[10px] font-mono text-indigo-300 mt-1.5">*444*42#</div>
+          </button>
+
+          <!-- Electricidad UNE -->
+          <button type="button" onclick="openUssdBuilderModal('une')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Electricidad UNE</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Pago factura eléctrica</div>
+            <div class="text-[10px] font-mono text-amber-300 mt-1.5">*444*41#</div>
+          </button>
+
+          <!-- Gas Manufacturado -->
+          <button type="button" onclick="openUssdBuilderModal('gas')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-orange-500/20 border border-orange-400/30 text-orange-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Pago Gas</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Gas manufacturado</div>
+            <div class="text-[10px] font-mono text-orange-300 mt-1.5">*444*62#</div>
+          </button>
+
+          <!-- Agua -->
+          <button type="button" onclick="openUssdBuilderModal('agua')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-blue-500/20 border border-blue-400/30 text-blue-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 5.373-7.5 9.18-7.5 12.25a7.5 7.5 0 0015 0C19.5 12.18 16.97 8.373 12 3z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Pago Agua</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Aguas de La Habana</div>
+            <div class="text-[10px] font-mono text-blue-300 mt-1.5">*444*63#</div>
+          </button>
+
+          <!-- Pago QR / Giro Postal -->
+          <button type="button" onclick="switchView('qr')" class="liquid-glass-card rounded-[24px] p-4 text-left cursor-pointer">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+              </svg>
+            </div>
+            <div class="font-bold text-sm text-white">Pagos / Cobros QR</div>
+            <div class="text-[11px] text-slate-300/80 mt-0.5">Transfermóvil QR</div>
+            <div class="text-[10px] font-mono text-emerald-300 mt-1.5">Generar / Leer</div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Consultas Rápidas ETECSA (*222# / *133#) -->
+      <div class="liquid-glass rounded-[28px] p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Consultas Directas Línea Cubacel (ETECSA)</h3>
+            <p class="text-[11px] text-slate-400">Marcación directa con un toque en tu iPhone o Android</p>
+          </div>
+          <button type="button" onclick="switchView('ussd')" class="text-xs font-semibold text-sky-300 hover:underline cursor-pointer">Ver todos →</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" onclick="dialDirectUssd('*222#', 'Saldo Principal Cubacel')" class="liquid-glass-card p-3 rounded-2xl text-left cursor-pointer">
+            <div class="text-xs font-bold text-white">Saldo Móvil</div>
+            <div class="text-xs font-mono text-emerald-300 mt-1">*222#</div>
+          </button>
+          <button type="button" onclick="dialDirectUssd('*222*328#', 'Consultar Datos Móviles (MB/GB)')" class="liquid-glass-card p-3 rounded-2xl text-left cursor-pointer">
+            <div class="text-xs font-bold text-white">Consultar Datos</div>
+            <div class="text-xs font-mono text-sky-300 mt-1">*222*328#</div>
+          </button>
+          <button type="button" onclick="dialDirectUssd('*222*266#', 'Consultar Bonos Activos')" class="liquid-glass-card p-3 rounded-2xl text-left cursor-pointer">
+            <div class="text-xs font-bold text-white">Consultar Bonos</div>
+            <div class="text-xs font-mono text-purple-300 mt-1">*222*266#</div>
+          </button>
+          <button type="button" onclick="dialDirectUssd('*133#', 'Compra de Paquetes / Planes')" class="liquid-glass-card p-3 rounded-2xl text-left cursor-pointer">
+            <div class="text-xs font-bold text-white">Planes y Paquetes</div>
+            <div class="text-xs font-mono text-amber-300 mt-1">*133#</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA B: MIS TARJETAS (INICIALMENTE VACÍA, LISTA PARA CONFIGURAR)     -->
+    <!-- ===================================================================== -->
+    <section id="view-cards" class="hidden space-y-5 animate-glass">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-white">Mis Tarjetas y Destinatarios</h2>
+          <p class="text-xs text-slate-300/80">Añade tus propias tarjetas o contactos frecuentes cuando lo necesites</p>
+        </div>
+        <button type="button" onclick="openAddCardModal('OWN')" class="px-4 py-2.5 rounded-full bg-sky-500/30 hover:bg-sky-500/40 border border-sky-400/40 text-white font-bold text-xs sm:text-sm backdrop-blur-md transition-all cursor-pointer">
+          + Nueva Tarjeta / Contacto
+        </button>
+      </div>
+
+      <div id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA C: DIRECTORIO OFICIAL DE CÓDIGOS USSD ETECSA / BANCA (*444*)    -->
+    <!-- ===================================================================== -->
+    <section id="view-ussd" class="hidden space-y-5 animate-glass">
+      <div>
+        <h2 class="text-xl font-bold text-white">Códigos USSD Oficiales (ETECSA y Banca)</h2>
+        <p class="text-xs text-slate-300/80">Toca cualquier código para abrir el marcador del teléfono automáticamente</p>
+      </div>
+
+      <!-- Marcador USSD Manual -->
+      <div class="liquid-glass rounded-[28px] p-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Marcador USSD Personalizado</label>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="customUssdInput" placeholder="Ej. *444*46# o *222*328#" class="liquid-input flex-1 rounded-2xl px-4 py-3 text-sm font-mono text-white" />
+          <button type="button" onclick="dialCustomUssd()" class="px-5 py-3 rounded-2xl bg-emerald-500/30 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 font-bold text-sm transition-all cursor-pointer">
+            Llamar Código USSD
+          </button>
+        </div>
+      </div>
+
+      <!-- Listado Oficial -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Bloque Banca RED S.A. (*444*) -->
+        <div class="liquid-glass rounded-[28px] p-5 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300 mb-3">Banca Móvil Cuba (*444*)</h3>
+          <div id="ussdBankDirectory" class="space-y-2"></div>
+        </div>
+
+        <!-- Bloque Telefonía Móvil ETECSA (*222# / *133#) -->
+        <div class="liquid-glass rounded-[28px] p-5 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-3">Servicios Móviles ETECSA</h3>
+          <div id="ussdEtecsaDirectory" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA D: CÓDIGOS QR (GENERAR Y ESCANEAR / PROCESAR)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-qr" class="hidden space-y-5 animate-glass">
+      <div>
+        <h2 class="text-xl font-bold text-white">Pagos y Cobros por QR</h2>
+        <p class="text-xs text-slate-300/80">Genera tu QR con tu tarjeta configurada o lee un QR para lanzar la transferencia USSD</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Generar QR -->
+        <div class="liquid-glass rounded-[28px] p-6 flex flex-col items-center text-center">
+          <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 mb-3">Mi Código QR</span>
+          <div class="p-4 bg-white rounded-3xl shadow-xl my-2">
+            <canvas id="qrCanvas" width="200" height="200" class="block"></canvas>
+          </div>
+          <p id="qrStatusHint" class="text-xs text-slate-300 mt-2 max-w-xs">Añade tu tarjeta en la pestaña Tarjetas o escribe un número abajo para generar tu QR.</p>
+
+          <div class="w-full max-w-xs space-y-2.5 mt-4 text-left">
+            <input type="tel" id="qrManualCardInput" maxlength="19" oninput="renderQrCanvas()" placeholder="Número de tarjeta (16 dígitos)" class="liquid-input w-full rounded-xl px-3.5 py-2 text-xs font-mono text-white" />
+            <div class="flex gap-2">
+              <input type="number" id="qrAmountInput" oninput="renderQrCanvas()" placeholder="Monto (opcional)" class="liquid-input w-full rounded-xl px-3.5 py-2 text-xs font-mono text-white" />
+              <select id="qrCurrencyInput" onchange="renderQrCanvas()" class="liquid-input rounded-xl px-3 py-2 text-xs font-bold text-white">
+                <option value="CUP">CUP</option>
+                <option value="MLC">MLC</option>
+              </select>
+            </div>
+            <button type="button" onclick="downloadQrPng()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold text-white transition-all cursor-pointer">
+              Guardar Imagen QR (PNG)
+            </button>
+          </div>
+        </div>
+
+        <!-- Procesar QR para Pagar -->
+        <div class="liquid-glass rounded-[28px] p-6 flex flex-col justify-between">
+          <div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Pagar con QR</span>
+            <h3 class="font-bold text-base text-white mt-3">Pegar Contenido de Código QR</h3>
+            <p class="text-xs text-slate-300/80 mt-1">Pega los datos leídos por la cámara de tu iPhone para construir automáticamente el código USSD <code class="font-mono text-sky-300">*444*45*...#</code>.</p>
+
+            <textarea id="qrScanInput" rows="4" placeholder='Pega aquí el texto del QR (JSON o los 16 dígitos de la tarjeta destino)...' class="liquid-input w-full rounded-2xl p-3.5 text-xs font-mono text-white mt-4"></textarea>
+          </div>
+
+          <button type="button" onclick="parseQrAndOpenTransfer()" class="mt-4 w-full py-3.5 rounded-2xl bg-emerald-500/30 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 font-bold text-sm transition-all cursor-pointer">
+            Continuar a Transferencia USSD
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA E: HISTORIAL DE COMANDOS LANZADOS                               -->
+    <!-- ===================================================================== -->
+    <section id="view-history" class="hidden space-y-5 animate-glass">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Historial USSD</h2>
+          <p class="text-xs text-slate-300/80">Registro local de los comandos enviados al marcador telefónico</p>
+        </div>
+        <button type="button" onclick="clearUssdHistory()" class="px-3.5 py-2 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-xs font-bold text-rose-300 cursor-pointer">
+          Limpiar
+        </button>
+      </div>
+
+      <div id="historyContainer" class="space-y-2.5"></div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 5. BARRA FLOTANTE INFERIOR ESTILO iOS LIQUID GLASS (MÓVIL)              -->
+  <!-- ======================================================================= -->
+  <nav class="md:hidden fixed bottom-4 inset-x-4 z-30 liquid-pill-bar rounded-full grid grid-cols-5 py-2 px-2">
+    <button type="button" onclick="switchView('dashboard')" data-view="dashboard" class="mob-nav-link flex flex-col items-center gap-0.5 py-1 text-sky-300 font-bold text-[10px] cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" /></svg>
+      <span>Banca</span>
+    </button>
+    <button type="button" onclick="switchView('cards')" data-view="cards" class="mob-nav-link flex flex-col items-center gap-0.5 py-1 text-slate-300 font-medium text-[10px] cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" /></svg>
+      <span>Tarjetas</span>
+    </button>
+    <button type="button" onclick="switchView('ussd')" data-view="ussd" class="mob-nav-link flex flex-col items-center gap-0.5 py-1 text-slate-300 font-medium text-[10px] cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>
+      <span>ETECSA</span>
+    </button>
+    <button type="button" onclick="switchView('qr')" data-view="qr" class="mob-nav-link flex flex-col items-center gap-0.5 py-1 text-slate-300 font-medium text-[10px] cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" /></svg>
+      <span>QR</span>
+    </button>
+    <button type="button" onclick="switchView('history')" data-view="history" class="mob-nav-link flex flex-col items-center gap-0.5 py-1 text-slate-300 font-medium text-[10px] cursor-pointer">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Historial</span>
+    </button>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- 6. MODAL CONSTRUCTOR DE COMANDO USSD + LLAMADA DIRECTA                  -->
+  <!-- ======================================================================= -->
+  <div id="ussdBuilderModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xl flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md liquid-glass rounded-t-[32px] sm:rounded-[32px] p-6 animate-glass max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/15">
+        <div>
+          <h3 id="builderTitle" class="text-lg font-bold text-white">Construir USSD</h3>
+          <p id="builderSubtitle" class="text-xs text-slate-300/80">Completa los campos para marcar desde tu teléfono</p>
+        </div>
+        <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="builderBody" class="mt-4 space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 6B. MODAL DE CONFIRMACIÓN Y MARCADOR TELEFÓNICO DIRECTO (iOS / ANDROID) -->
+  <!-- ======================================================================= -->
+  <div id="dialFallbackModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xl flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-sm liquid-glass rounded-t-[32px] sm:rounded-[32px] p-6 text-center animate-glass">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 flex items-center justify-center mb-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+        </svg>
+      </div>
+      <h3 id="dialFallbackTitle" class="text-base font-bold text-white">Ejecutar en Teléfono</h3>
+      <p class="text-xs text-slate-300/80 mt-1">Si tu navegador no abrió la app Teléfono automáticamente, pulsa el botón verde:</p>
+
+      <div class="my-4 p-3.5 rounded-2xl bg-black/40 border border-white/15">
+        <span id="dialFallbackCode" class="font-mono text-lg font-extrabold text-sky-300 tracking-wider select-all break-all">*444#</span>
+      </div>
+
+      <div class="space-y-2.5">
+        <a id="dialFallbackAnchor" href="tel:*444%23" class="block w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all">
+          📞 Abrir Marcador y Llamar
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="dialFallbackCopyBtn" class="py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white cursor-pointer">
+            Copiar Código
+          </button>
+          <button type="button" onclick="closeModals()" class="py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-300 cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 7. MODAL AÑADIR TARJETA O DESTINATARIO                                  -->
+  <!-- ======================================================================= -->
+  <div id="cardModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-md liquid-glass rounded-[32px] p-6 animate-glass">
+      <div class="flex items-center justify-between pb-3 border-b border-white/15">
+        <h3 class="text-lg font-bold text-white">Guardar Tarjeta o Contacto</h3>
+        <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Tipo</label>
+          <select id="cardTypeField" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-white">
+            <option value="OWN">Mi Tarjeta Propia</option>
+            <option value="CONTACT">Contacto / Destinatario Frecuente</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Alias o Nombre</label>
+          <input type="text" id="cardAliasField" placeholder="Ej. Mi Tarjeta CUP / Mamá" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Número de Tarjeta (16 dígitos)</label>
+          <input type="tel" id="cardNumberField" maxlength="19" placeholder="9205 9599 0000 0000" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Banco</label>
+          <select id="cardBankField" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-white">
+            <option value="BANDEC">BANDEC</option>
+            <option value="BPA">BPA</option>
+            <option value="METRO">Banco Metropolitano</option>
+          </select>
+        </div>
+        <button type="button" onclick="saveNewCard()" class="w-full py-3 rounded-2xl bg-sky-500/35 hover:bg-sky-500/45 border border-sky-400/40 text-white font-bold text-sm transition-all cursor-pointer">
+          Guardar Tarjeta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 8. LÓGICA JAVASCRIPT: CÓDIGOS OFICIALES ETECSA Y MARCADOR TEL://        -->
+  <!-- ======================================================================= -->
+  <script>
+    // Almacenamiento seguro (sin tarjetas ni historial preconfigurados al iniciar)
+    const memStore = {};
+    const storage = {
+      get(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] ?? null; }
+      },
+      set(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = String(v); }
+      }
+    };
+
+    const BANKS = {
+      BANDEC: { name: 'BANDEC', ussdId: '01' },
+      BPA: { name: 'BPA', ussdId: '02' },
+      METRO: { name: 'Metropolitano', ussdId: '03' }
+    };
+
+    // Directorio oficial de códigos USSD de ETECSA y Banca Móvil (RED S.A.)
+    const OFFICIAL_BANK_USSD = [
+      { title: 'Autenticar BANDEC', code: '*444*40*01#', desc: 'Inicio de sesión bancaria BANDEC' },
+      { title: 'Autenticar BPA', code: '*444*40*02#', desc: 'Inicio de sesión bancaria BPA' },
+      { title: 'Autenticar Metropolitano', code: '*444*40*03#', desc: 'Inicio de sesión Banco Metropolitano' },
+      { title: 'Desconectar Sesión', code: '*444*70#', desc: 'Cierre seguro de sesión en el banco' },
+      { title: 'Consultar Saldo', code: '*444*46#', desc: 'Consulta saldo disponible de la tarjeta' },
+      { title: 'Últimas Operaciones', code: '*444*48#', desc: 'Últimos movimientos realizados' },
+      { title: 'Menú Transferencia', code: '*444*45#', desc: 'Transferir efectivo a otra tarjeta' },
+      { title: 'Menú Electricidad UNE', code: '*444*41#', desc: 'Pago de factura eléctrica' },
+      { title: 'Menú Factura Teléfono', code: '*444*42#', desc: 'Pago teléfono fijo / Nauta Hogar' },
+      { title: 'Menú Recarga Móvil', code: '*444*54#', desc: 'Recarga de saldo Cubacel' },
+      { title: 'Menú Recarga Nauta', code: '*444*59#', desc: 'Recarga cuentas Nauta' },
+      { title: 'Menú Pago Gas', code: '*444*62#', desc: 'Pago servicio de gas manufacturado' },
+      { title: 'Menú Pago Agua', code: '*444*63#', desc: 'Pago factura de agua INRH' },
+      { title: 'Menú General Transfermóvil', code: '*444#', desc: 'Acceso principal USSD RED S.A.' }
+    ];
+
+    const OFFICIAL_ETECSA_USSD = [
+      { title: 'Consultar Saldo Móvil', code: '*222#', desc: 'Saldo principal y vigencia de la línea' },
+      { title: 'Consultar Datos (MB/GB)', code: '*222*328#', desc: 'Paquetes de datos móviles LTE / 3G' },
+      { title: 'Consultar Bonos', code: '*222*266#', desc: 'Saldo promocional y bonos activos' },
+      { title: 'Consultar Minutos y SMS', code: '*222*869#', desc: 'Paquetes de voz y mensajería' },
+      { title: 'Consultar Plan Amigos', code: '*222*264#', desc: 'Estado y números del Plan Amigos' },
+      { title: 'Compra de Planes y Paquetes', code: '*133#', desc: 'Menú oficial de compra de datos, voz y SMS' },
+      { title: 'Adelanta Saldo', code: '*234*3*1#', desc: 'Solicitud de adelanto de saldo ETECSA' },
+      { title: 'Transferir Saldo Móvil', code: '*234*1#', desc: 'Transferencia de saldo entre móviles Cubacel' },
+      { title: 'Recarga por Cupón', code: '*662*CODIGO#', desc: 'Activar tarjeta prepago Cubacel' },
+      { title: 'Atención al Cliente ETECSA', code: '118', desc: 'Información comercial y soporte' }
+    ];
+
+    // Estado limpio (0 tarjetas por defecto)
+    let state = loadState();
+    let enteredPin = '';
+    let toastTimeout = null;
+
+    function loadState() {
+      const saved = storage.get('bancacuba_liquid_clean_v1');
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return {
+        bank: 'BANDEC',
+        cards: [],     // Sin ninguna tarjeta configurada al iniciar
+        history: [],
+        pin: '1234'
+      };
+    }
+
+    function saveState() {
+      storage.set('bancacuba_liquid_clean_v1', JSON.stringify(state));
+    }
+
+    // -------------------------------------------------------------------------
+    // Ejecución real en el marcador telefónico (codificando # como %23 para iOS)
+    // -------------------------------------------------------------------------
+    function dialDirectUssd(rawCode, label) {
+      const cleanCode = rawCode.replace(/\s+/g, '');
+      // En iOS y Android el carácter '#' dentro de un enlace tel: debe ir como %23
+      const encodedForPhone = cleanCode.replace(/#/g, '%23');
+      const telUri = 'tel:' + encodedForPhone;
+
+      const now = new Date();
+      const timeStr = now.toLocaleDateString('es-CU', { day: '2-digit', month: '2-digit' }) + ' ' +
+        now.toLocaleTimeString('es-CU', { hour: '2-digit', minute: '2-digit' });
+
+      state.history.unshift({
+        id: Date.now(),
+        title: label,
+        code: cleanCode,
+        bank: BANKS[state.bank].name,
+        time: timeStr
+      });
+      if (state.history.length > 50) state.history.pop();
+      saveState();
+      renderHistory();
+
+      // Actualizar modal de respaldo directo con enlace <a> nativo (requerido por Safari iOS)
+      document.getElementById('dialFallbackTitle').textContent = label;
+      document.getElementById('dialFallbackCode').textContent = cleanCode;
+      const anchor = document.getElementById('dialFallbackAnchor');
+      anchor.setAttribute('href', telUri);
+      document.getElementById('dialFallbackCopyBtn').onclick = () => copyText(cleanCode, 'Código USSD copiado');
+      document.getElementById('dialFallbackModal').classList.remove('hidden');
+
+      // Disparo nativo mediante enlace <a> temporal (evita bloqueos de Safari y Chrome móvil)
+      try {
+        const tempLink = document.createElement('a');
+        tempLink.href = telUri;
+        tempLink.style.display = 'none';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+      } catch (e) {
+        window.location.href = telUri;
+      }
+
+      showToast(`Marcando ${cleanCode}...`);
+    }
+
+    function dialAuthBank() {
+      const code = `*444*40*${BANKS[state.bank].ussdId}#`;
+      dialDirectUssd(code, `Autenticar ${BANKS[state.bank].name}`);
+    }
+
+    function dialCustomUssd() {
+      const code = document.getElementById('customUssdInput').value.trim();
+      if (!code) {
+        showToast('Escribe un código USSD primero');
+        return;
+      }
+      dialDirectUssd(code, 'Marcación Manual USSD');
+    }
+
+    // -------------------------------------------------------------------------
+    // Selección de Banco y Renderizado de Tarjeta Activa
+    // -------------------------------------------------------------------------
+    function selectBank(bankKey) {
+      state.bank = bankKey;
+      saveState();
+
+      document.querySelectorAll('.bank-btn').forEach(btn => {
+        const isCurrent = btn.dataset.bank === bankKey;
+        btn.className = isCurrent
+          ? 'bank-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/20 text-white border border-white/25 shadow-sm transition-all cursor-pointer'
+          : 'bank-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
+      });
+
+      const panel = document.getElementById('activeCardPanel');
+      panel.className = `lg:col-span-7 liquid-glass glass-bank-${bankKey} rounded-[28px] p-6 relative overflow-hidden flex flex-col justify-between min-h-[205px]`;
+
+      const meta = BANKS[bankKey];
+      document.getElementById('bankBadgeLabel').textContent = `${meta.name} • Código ${meta.ussdId}`;
+      document.getElementById('activeBankAuthCode').textContent = `Autenticar: *444*40*${meta.ussdId}#`;
+      document.getElementById('btnAuthCodeText').textContent = `*444*40*${meta.ussdId}#`;
+
+      // Verificar si el usuario añadió alguna tarjeta propia
+      const ownCard = state.cards.find(c => c.type === 'OWN' && c.bank === bankKey) || state.cards.find(c => c.type === 'OWN');
+      if (ownCard) {
+        document.getElementById('activeCardTitle').textContent = ownCard.alias;
+        document.getElementById('activeCardSubtitle').textContent = `${BANKS[ownCard.bank]?.name || ownCard.bank} • Toca el número para copiar`;
+        document.getElementById('activeCardNumberText').innerHTML = `<button type="button" onclick="copyText('${ownCard.number}', 'Tarjeta copiada')" class="hover:opacity-85 cursor-pointer">${formatCard(ownCard.number)}</button>`;
+      } else {
+        document.getElementById('activeCardTitle').textContent = 'Sin tarjeta vinculada';
+        document.getElementById('activeCardSubtitle').textContent = 'Lista para operar por USSD o añadir tu tarjeta';
+        document.getElementById('activeCardNumberText').innerHTML = '•••• &nbsp;•••• &nbsp;•••• &nbsp;••••';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Constructor Interactivo de Comandos USSD (*444*...#)
+    // -------------------------------------------------------------------------
+    function openUssdBuilderModal(type, prefill = {}) {
+      const title = document.getElementById('builderTitle');
+      const sub = document.getElementById('builderSubtitle');
+      const body = document.getElementById('builderBody');
+
+      const savedOptions = state.cards.length
+        ? `<div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Elegir tarjeta guardada</label>
+            <select onchange="document.getElementById('uCard').value = this.value; updateLiveUssdPreview();" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-white">
+              <option value="">-- Seleccionar --</option>
+              ${state.cards.map(c => `<option value="${c.number}">${c.alias} (••••${c.number.slice(-4)})</option>`).join('')}
+            </select>
+          </div>`
+        : '';
+
+      if (type === 'transfer') {
+        title.textContent = 'Transferencia a Tarjeta';
+        sub.textContent = 'Formato oficial: *444*45*Tarjeta*Monto*Moneda#';
+        body.innerHTML = `
+          ${savedOptions}
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Tarjeta Destino (16 dígitos)</label>
+            <input type="tel" id="uCard" maxlength="19" value="${prefill.tarjeta || ''}" oninput="updateLiveUssdPreview()" placeholder="9205 9599 0000 0000" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Monto</label>
+              <input type="number" step="0.01" id="uAmount" value="${prefill.monto || ''}" oninput="updateLiveUssdPreview()" placeholder="Ej. 500" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Moneda</label>
+              <select id="uCurr" onchange="updateLiveUssdPreview()" class="liquid-input w-full rounded-2xl px-3 py-2.5 text-sm font-bold text-white">
+                <option value="1" ${prefill.moneda === 'MLC' ? '' : 'selected'}>CUP (1)</option>
+                <option value="2" ${prefill.moneda === 'MLC' ? 'selected' : ''}>MLC (2)</option>
+              </select>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Comando USSD generado</span>
+            <span id="liveUssdPreview" class="font-mono text-sm font-bold text-sky-300 break-all">*444*45#</span>
+          </div>
+          <button type="button" onclick="launchTransferUssd()" class="w-full py-3.5 rounded-2xl bg-sky-500/35 hover:bg-sky-500/45 border border-sky-400/40 text-white font-bold text-sm transition-all cursor-pointer">
+            Llamar y Transferir
+          </button>
+        `;
+        setTimeout(updateLiveUssdPreview, 10);
+      } else if (type === 'cubacel') {
+        title.textContent = 'Recarga Móvil Cubacel';
+        sub.textContent = 'Formato oficial: *444*54*Móvil*Monto#';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Número Móvil (8 dígitos)</label>
+            <input type="tel" id="uPhone" maxlength="8" oninput="updateCubacelPreview()" placeholder="52345678" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Monto a recargar (CUP)</label>
+            <input type="number" id="uPhoneAmt" oninput="updateCubacelPreview()" placeholder="Ej. 250" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Comando USSD generado</span>
+            <span id="liveUssdPreview" class="font-mono text-sm font-bold text-purple-300 break-all">*444*54#</span>
+          </div>
+          <button type="button" onclick="launchCubacelUssd()" class="w-full py-3.5 rounded-2xl bg-purple-500/35 hover:bg-purple-500/45 border border-purple-400/40 text-white font-bold text-sm transition-all cursor-pointer">
+            Llamar y Recargar Móvil
+          </button>
+        `;
+      } else if (type === 'nauta') {
+        title.textContent = 'Recarga Cuenta Nauta';
+        sub.textContent = 'Formato oficial: *444*59*Usuario*Monto#';
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Cuenta Nauta (sin @nauta.com.cu o completa)</label>
+            <input type="text" id="uNautaUser" oninput="updateNautaPreview()" placeholder="usuario@nauta.com.cu" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Monto (CUP)</label>
+            <input type="number" id="uNautaAmt" oninput="updateNautaPreview()" placeholder="Ej. 250" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Comando USSD generado</span>
+            <span id="liveUssdPreview" class="font-mono text-sm font-bold text-cyan-300 break-all">*444*59#</span>
+          </div>
+          <button type="button" onclick="launchNautaUssd()" class="w-full py-3.5 rounded-2xl bg-cyan-500/35 hover:bg-cyan-500/45 border border-cyan-400/40 text-white font-bold text-sm transition-all cursor-pointer">
+            Llamar y Recargar Nauta
+          </button>
+        `;
+      } else {
+        const srvMap = {
+          etecsa_bill: { name: 'Factura Telefónica ETECSA', base: '*444*42', ph: 'Número fijo (8 dígitos)' },
+          une: { name: 'Electricidad UNE', base: '*444*41', ph: 'ID de Cliente / Factura (10-13 dígitos)' },
+          gas: { name: 'Gas Manufacturado', base: '*444*62', ph: 'Número de Contrato' },
+          agua: { name: 'Servicio de Agua', base: '*444*63', ph: 'ID de Contrato / Cobro' }
+        }[type];
+
+        title.textContent = srvMap.name;
+        sub.textContent = `Formato oficial: ${srvMap.base}*ID# (o ${srvMap.base}# para menú)`;
+        body.innerHTML = `
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">${srvMap.ph} (opcional)</label>
+            <input type="tel" id="uSrvId" oninput="document.getElementById('liveUssdPreview').textContent = this.value.trim() ? '${srvMap.base}*' + this.value.trim() + '#' : '${srvMap.base}#'" placeholder="Deja vacío para abrir menú interactivo" class="liquid-input w-full rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white" />
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/35 border border-white/10">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Comando USSD generado</span>
+            <span id="liveUssdPreview" class="font-mono text-sm font-bold text-amber-300 break-all">${srvMap.base}#</span>
+          </div>
+          <button type="button" onclick="launchServiceUssd('${srvMap.name}', '${srvMap.base}')" class="w-full py-3.5 rounded-2xl bg-amber-500/35 hover:bg-amber-500/45 border border-amber-400/40 text-white font-bold text-sm transition-all cursor-pointer">
+            Ejecutar en Marcador
+          </button>
+        `;
+      }
+
+      document.getElementById('ussdBuilderModal').classList.remove('hidden');
+    }
+
+    function updateLiveUssdPreview() {
+      const card = (document.getElementById('uCard')?.value || '').replace(/\s+/g, '');
+      const amt = (document.getElementById('uAmount')?.value || '').trim();
+      const curr = document.getElementById('uCurr')?.value || '1';
+      const el = document.getElementById('liveUssdPreview');
+      if (!el) return;
+      el.textContent = (card && amt) ? `*444*45*${card}*${amt}*${curr}#` : '*444*45#';
+    }
+
+    function launchTransferUssd() {
+      const card = document.getElementById('uCard').value.replace(/\s+/g, '');
+      const amt = document.getElementById('uAmount').value.trim();
+      const curr = document.getElementById('uCurr').value;
+      if (card && !/^\d{16}$/.test(card)) {
+        showToast('La tarjeta debe tener 16 dígitos');
+        return;
+      }
+      const code = (card && amt) ? `*444*45*${card}*${amt}*${curr}#` : '*444*45#';
+      closeModals();
+      dialDirectUssd(code, card ? `Transferencia a ••••${card.slice(-4)}` : 'Menú Transferencia');
+    }
+
+    function updateCubacelPreview() {
+      const phone = (document.getElementById('uPhone')?.value || '').replace(/\s+/g, '');
+      const amt = (document.getElementById('uPhoneAmt')?.value || '').trim();
+      const el = document.getElementById('liveUssdPreview');
+      if (!el) return;
+      el.textContent = (phone && amt) ? `*444*54*${phone}*${amt}#` : '*444*54#';
+    }
+
+    function launchCubacelUssd() {
+      const phone = document.getElementById('uPhone').value.replace(/\s+/g, '');
+      const amt = document.getElementById('uPhoneAmt').value.trim();
+      if (phone && !/^\d{8}$/.test(phone)) {
+        showToast('El número móvil debe tener 8 dígitos');
+        return;
+      }
+      const code = (phone && amt) ? `*444*54*${phone}*${amt}#` : '*444*54#';
+      closeModals();
+      dialDirectUssd(code, phone ? `Recarga Móvil ${phone}` : 'Menú Recarga Cubacel');
+    }
+
+    function updateNautaPreview() {
+      const user = (document.getElementById('uNautaUser')?.value || '').trim();
+      const amt = (document.getElementById('uNautaAmt')?.value || '').trim();
+      const el = document.getElementById('liveUssdPreview');
+      if (!el) return;
+      el.textContent = (user && amt) ? `*444*59*${user}*${amt}#` : '*444*59#';
+    }
+
+    function launchNautaUssd() {
+      const user = document.getElementById('uNautaUser').value.trim();
+      const amt = document.getElementById('uNautaAmt').value.trim();
+      const code = (user && amt) ? `*444*59*${user}*${amt}#` : '*444*59#';
+      closeModals();
+      dialDirectUssd(code, user ? `Recarga Nauta (${user})` : 'Menú Recarga Nauta');
+    }
+
+    function launchServiceUssd(name, baseCode) {
+      const id = document.getElementById('uSrvId').value.trim();
+      const code = id ? `${baseCode}*${id}#` : `${baseCode}#`;
+      closeModals();
+      dialDirectUssd(code, name);
+    }
+
+    // -------------------------------------------------------------------------
+    // Gestión de Tarjetas (Vacía por defecto)
+    // -------------------------------------------------------------------------
+    function openAddCardModal(defaultType = 'OWN') {
+      document.getElementById('cardTypeField').value = defaultType;
+      document.getElementById('cardAliasField').value = '';
+      document.getElementById('cardNumberField').value = '';
+      document.getElementById('cardBankField').value = state.bank;
+      document.getElementById('cardModal').classList.remove('hidden');
+    }
+
+    function saveNewCard() {
+      const type = document.getElementById('cardTypeField').value;
+      const alias = document.getElementById('cardAliasField').value.trim();
+      const number = document.getElementById('cardNumberField').value.replace(/\s+/g, '');
+      const bank = document.getElementById('cardBankField').value;
+
+      if (!alias) {
+        showToast('Escribe un alias para identificarla');
+        return;
+      }
+      if (!/^\d{16}$/.test(number)) {
+        showToast('Ingresa los 16 dígitos de la tarjeta');
+        return;
+      }
+
+      state.cards.unshift({ id: 'card_' + Date.now(), type, alias, number, bank });
+      saveState();
+      selectBank(state.bank);
+      renderCardsView();
+      renderQrCanvas();
+      closeModals();
+      showToast('Tarjeta guardada');
+    }
+
+    function deleteCard(id) {
+      state.cards = state.cards.filter(c => c.id !== id);
+      saveState();
+      selectBank(state.bank);
+      renderCardsView();
+      renderQrCanvas();
+      showToast('Tarjeta eliminada');
+    }
+
+    function renderCardsView() {
+      const container = document.getElementById('cardsContainer');
+      if (!state.cards.length) {
+        container.innerHTML = `
+          <div class="col-span-full liquid-glass rounded-[28px] p-8 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-xl mb-3">💳</div>
+            <h3 class="font-bold text-base text-white">No hay tarjetas configuradas</h3>
+            <p class="text-xs text-slate-300/80 mt-1 max-w-md mx-auto">Tu aplicación comienza completamente limpia. Puedes añadir tu tarjeta propia o destinatarios frecuentes cuando lo desees.</p>
+            <button type="button" onclick="openAddCardModal('OWN')" class="mt-4 px-5 py-2.5 rounded-full bg-sky-500/30 hover:bg-sky-500/40 border border-sky-400/40 text-xs font-bold text-white cursor-pointer">
+              + Añadir Primera Tarjeta
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.cards.map(c => `
+        <div class="liquid-glass rounded-[26px] p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.type === 'OWN' ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'}">
+                ${c.type === 'OWN' ? 'MI TARJETA' : 'DESTINATARIO'}
+              </span>
+              <span class="text-xs font-bold text-slate-300">${BANKS[c.bank]?.name || c.bank}</span>
+            </div>
+            <h4 class="font-bold text-base text-white mt-2.5">${c.alias}</h4>
+            <p class="font-mono text-sm sm:text-base text-slate-200 tracking-wider mt-1">${formatCard(c.number)}</p>
+          </div>
+          <div class="flex gap-2 pt-3 border-t border-white/10">
+            <button type="button" onclick="openUssdBuilderModal('transfer', { tarjeta: '${c.number}' })" class="flex-1 py-2 rounded-xl bg-sky-500/30 hover:bg-sky-500/40 border border-sky-400/30 text-xs font-bold text-white cursor-pointer">
+              Transferir USSD
+            </button>
+            <button type="button" onclick="copyText('${c.number}', 'Número copiado')" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white cursor-pointer">
+              Copiar
+            </button>
+            <button type="button" onclick="deleteCard('${c.id}')" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold text-rose-300 cursor-pointer">
+              Borrar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // Directorio USSD Oficial & Historial
+    // -------------------------------------------------------------------------
+    function renderDirectories() {
+      const bankEl = document.getElementById('ussdBankDirectory');
+      const etecsaEl = document.getElementById('ussdEtecsaDirectory');
+
+      const rowTemplate = item => `
+        <button type="button" onclick="dialDirectUssd('${item.code}', '${item.title}')" class="w-full liquid-glass-card p-3.5 rounded-2xl flex items-center justify-between gap-3 text-left cursor-pointer">
+          <div>
+            <div class="font-bold text-xs sm:text-sm text-white">${item.title}</div>
+            <div class="text-[11px] text-slate-300/75">${item.desc}</div>
+          </div>
+          <span class="font-mono text-xs font-bold text-sky-300 bg-black/30 px-2.5 py-1 rounded-xl border border-white/10 shrink-0">
+            ${item.code}
+          </span>
+        </button>
+      `;
+
+      bankEl.innerHTML = OFFICIAL_BANK_USSD.map(rowTemplate).join('');
+      etecsaEl.innerHTML = OFFICIAL_ETECSA_USSD.map(rowTemplate).join('');
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyContainer');
+      if (!state.history.length) {
+        container.innerHTML = `
+          <div class="liquid-glass rounded-[28px] p-8 text-center text-xs text-slate-300/80">
+            Aún no has lanzado ningún comando USSD desde la aplicación.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.history.map(h => `
+        <div class="liquid-glass rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-white">${h.title}</div>
+            <div class="text-[11px] text-slate-300/75">${h.bank} &bull; ${h.time}</div>
+          </div>
+          <button type="button" onclick="dialDirectUssd('${h.code}', '${h.title}')" class="font-mono text-xs font-bold text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/30 px-3 py-1.5 rounded-xl cursor-pointer">
+            ${h.code} ↻
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function clearUssdHistory() {
+      state.history = [];
+      saveState();
+      renderHistory();
+      showToast('Historial borrado');
+    }
+
+    // -------------------------------------------------------------------------
+    // Generador y Procesador QR
+    // -------------------------------------------------------------------------
+    function renderQrCanvas() {
+      const canvas = document.getElementById('qrCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const ownCard = state.cards.find(c => c.type === 'OWN');
+      const manualNum = (document.getElementById('qrManualCardInput')?.value || '').replace(/\s+/g, '');
+      const cardToUse = /^\d{16}$/.test(manualNum) ? manualNum : (ownCard ? ownCard.number : '');
+      const amount = parseFloat(document.getElementById('qrAmountInput')?.value) || 0;
+      const currency = document.getElementById('qrCurrencyInput')?.value || 'CUP';
+
+      const hint = document.getElementById('qrStatusHint');
+      if (hint) {
+        hint.textContent = cardToUse
+          ? `QR listo para tarjeta ••••${cardToUse.slice(-4)}`
+          : 'Escribe una tarjeta de 16 dígitos abajo o guárdala en Tarjetas para generar tu QR.';
+      }
+
+      const payload = JSON.stringify({
+        tarjeta: cardToUse || '0000000000000000',
+        banco: state.bank,
+        ...(amount > 0 ? { monto: amount, moneda: currency } : {})
+      });
+
+      const size = canvas.width;
+      const modules = 25;
+      const cell = Math.floor(size / modules);
+      const offset = Math.floor((size - modules * cell) / 2);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+
+      const drawFinder = (r0, c0) => {
+        ctx.fillStyle = '#050814';
+        ctx.fillRect(offset + c0 * cell, offset + r0 * cell, 7 * cell, 7 * cell);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(offset + (c0 + 1) * cell, offset + (r0 + 1) * cell, 5 * cell, 5 * cell);
+        ctx.fillStyle = '#050814';
+        ctx.fillRect(offset + (c0 + 2) * cell, offset + (r0 + 2) * cell, 3 * cell, 3 * cell);
+      };
+
+      drawFinder(0, 0);
+      drawFinder(0, modules - 7);
+      drawFinder(modules - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      let seed = Math.abs(hash);
+      ctx.fillStyle = '#050814';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if ((r < 8 && c < 8) || (r < 8 && c >= modules - 8) || (r >= modules - 8 && c < 8)) continue;
+          const ch = payload.charCodeAt((r * modules + c) % payload.length);
+          seed = (seed * 1103515245 + 12345 + ch) & 0x7fffffff;
+          if ((seed % 100) < 46) {
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function downloadQrPng() {
+      const canvas = document.getElementById('qrCanvas');
+      try {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'BancaCuba_QR.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Imagen QR descargada');
+      } catch (e) {
+        showToast('No se pudo descargar en este visor');
+      }
+    }
+
+    function parseQrAndOpenTransfer() {
+      const raw = document.getElementById('qrScanInput').value.trim();
+      if (!raw) {
+        showToast('Pega el contenido del código QR');
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (data.tarjeta && /^\d{16}$/.test(String(data.tarjeta))) {
+          openUssdBuilderModal('transfer', {
+            tarjeta: String(data.tarjeta),
+            monto: data.monto || '',
+            moneda: data.moneda === 'MLC' ? 'MLC' : 'CUP'
+          });
+          return;
+        }
+      } catch (e) {}
+
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length >= 16) {
+        openUssdBuilderModal('transfer', { tarjeta: digits.slice(0, 16) });
+      } else {
+        showToast('No se detectó un número de tarjeta válido en el QR');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Navegación, Bloqueo Opcional y Utilidades
+    // -------------------------------------------------------------------------
+    function switchView(view) {
+      ['dashboard', 'cards', 'ussd', 'qr', 'history'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+      });
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'nav-link px-4 py-1.5 rounded-xl text-xs font-semibold bg-white/15 text-white shadow-sm transition-all cursor-pointer'
+          : 'nav-link px-4 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer';
+      });
+
+      document.querySelectorAll('.mob-nav-link').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'mob-nav-link flex flex-col items-center gap-0.5 py-1 text-sky-300 font-bold text-[10px] cursor-pointer'
+          : 'mob-nav-link flex flex-col items-center gap-0.5 py-1 text-slate-300 font-medium text-[10px] cursor-pointer';
+      });
+
+      if (view === 'cards') renderCardsView();
+      if (view === 'qr') renderQrCanvas();
+      if (view === 'history') renderHistory();
+    }
+
+    function initKeypad() {
+      const keypad = document.getElementById('pinKeypad');
+      const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
+      keypad.innerHTML = keys.map(k => `
+        <button type="button" onclick="pressPin('${k}')" class="h-12 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-base transition-all cursor-pointer">${k}</button>
+      `).join('');
+    }
+
+    function pressPin(k) {
+      if (k === 'C') enteredPin = '';
+      else if (k === '⌫') enteredPin = enteredPin.slice(0, -1);
+      else if (enteredPin.length < 4) enteredPin += k;
+
+      document.querySelectorAll('#pinDots .dot').forEach((d, idx) => {
+        d.classList.toggle('bg-sky-400', idx < enteredPin.length);
+      });
+
+      if (enteredPin.length === 4) {
+        setTimeout(() => {
+          if (enteredPin === state.pin) unlockInstant();
+          else {
+            enteredPin = '';
+            document.querySelectorAll('#pinDots .dot').forEach(d => d.classList.remove('bg-sky-400'));
+            showToast('PIN incorrecto (1234)');
+          }
+        }, 120);
+      }
+    }
+
+    function lockApp() {
+      enteredPin = '';
+      document.querySelectorAll('#pinDots .dot').forEach(d => d.classList.remove('bg-sky-400'));
+      document.getElementById('lockScreen').classList.remove('hidden');
+    }
+
+    function unlockInstant() {
+      enteredPin = '';
+      document.getElementById('lockScreen').classList.add('hidden');
+    }
+
+    function closeModals() {
+      document.getElementById('ussdBuilderModal').classList.add('hidden');
+      document.getElementById('cardModal').classList.add('hidden');
+      document.getElementById('dialFallbackModal').classList.add('hidden');
+    }
+
+    function formatCard(num) {
+      return String(num).replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('opacity-0', '-translate-y-3');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', '-translate-y-3');
+      }, 2200);
+    }
+
+    function boot() {
+      initKeypad();
+      selectBank(state.bank);
+      renderDirectories();
+      renderCardsView();
+      renderHistory();
+      renderQrCanvas();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
